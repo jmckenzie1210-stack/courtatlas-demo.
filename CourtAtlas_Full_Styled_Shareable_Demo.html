@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CourtAtlas Shareable Demo</title>
+<style>
+:root{--navy:#0f172a;--blue:#2563eb;--muted:#64748b;--line:#e2e8f0;--gold:#f59e0b;--green:#16a34a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;padding:30px 20px}.wrap{max-width:1440px;margin:auto}h1{margin:0;font-size:36px}header p{color:#dbeafe;margin:8px 0 0}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button,.btn{border:0;background:#2563eb;color:white;border-radius:999px;padding:10px 14px;font-weight:800;cursor:pointer}button.secondary{background:#e2e8f0;color:#0f172a}
+.layout{max-width:1440px;margin:auto;padding:18px;display:grid;grid-template-columns:330px 1fr;gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 22px rgba(15,23,42,.06)}.side{padding:18px;height:max-content;position:sticky;top:14px}
+label{font-weight:800;color:#334155;font-size:13px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;margin:8px 0 14px;font-size:14px}textarea{min-height:90px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:18px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{font-size:26px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;padding:18px}.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:white;cursor:pointer;transition:.15s}.card:hover{transform:translateY(-2px);box-shadow:0 12px 22px rgba(15,23,42,.08)}
+.badge{display:inline-block;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900;margin:2px 4px 7px 0}.gold{background:#fef3c7;color:#92400e}.blue{background:#dbeafe;color:#1d4ed8}.green{background:#dcfce7;color:#166534}
+.small{font-size:13px;color:#64748b}.profile{padding:22px}.profile-head{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}h2{margin:0;font-size:30px}h3{margin:18px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.kpi b{display:block;color:#475569;font-size:13px;margin-bottom:5px}
+.coach{border:1px solid var(--line);border-radius:13px;padding:13px;margin:10px 0;background:#fff}.coach strong{font-size:16px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.linkbox{border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:12px;min-height:65px}
+a{color:#1d4ed8;text-decoration:none;font-weight:800;word-break:break-word}a:hover{text-decoration:underline}.notice{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:14px;margin:18px}.empty{color:#94a3b8;font-style:italic}
+.hist{width:100%;border-collapse:collapse}.hist th,.hist td{border:1px solid var(--line);padding:8px;text-align:left}.hist th{background:#f8fafc}
+.tracker{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.track{border:1px solid var(--line);border-radius:14px;padding:14px;background:#f8fafc}
+footer{text-align:center;color:#64748b;padding:20px}@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static}.stats{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body><header><div class="wrap"><h1>🏀 CourtAtlas Demo</h1><p>Verified contact profiles only: every school shown has at least one public coach email or phone number.</p>
+<div class="nav"><button onclick="showDashboard()">Dashboard</button><button onclick="showSearch()">Search Profiles</button><button onclick="showEmailCenter()">Email Center</button><button onclick="showTracker()">Recruiting Tracker</button><button class="secondary" onclick="showAbout()">About Demo</button></div></div></header>
+<div class="layout"><aside class="panel side">
+<label>Search</label><input id="search" placeholder="School, coach, state, division..." oninput="renderCards()">
+<label>Division</label><select id="division" onchange="renderCards()"><option value="">All</option><option>NCAA Division I</option><option>NCAA Division II</option><option>NAIA</option><option>NJCAA Division I</option><option>NJCAA Division II</option><option>NJCAA Division III</option></select>
+<label>State</label><select id="state" onchange="renderCards()"><option value="">All</option></select>
+<label>Position</label>
+<select id="position" onchange="renderCards()">
+  <option value="">All Positions</option>
+  <option value="PG">Point Guard</option>
+  <option value="SG">Shooting Guard</option>
+  <option value="Wing">Wing / Small Forward</option>
+  <option value="Forward">Forward</option>
+  <option value="Big">Post / Big</option>
+</select>
+<label>Height</label>
+<select id="height" onchange="renderCards()">
+  <option value="">Any Height</option>
+  <option value="under6">Under 6'0"</option>
+  <option value="6_0_6_3">6'0"–6'3"</option>
+  <option value="6_4_6_7">6'4"–6'7"</option>
+  <option value="6_8_plus">6'8"+</option>
+</select>
+<label>GPA</label>
+<select id="gpa" onchange="renderCards()">
+  <option value="">Any GPA</option>
+  <option value="2.5">2.5+</option>
+  <option value="3.0">3.0+</option>
+  <option value="3.5">3.5+</option>
+</select>
+<button style="width:100%" onclick="showAIMatch()">AI School Match Demo</button>
+<button style="width:100%;margin-top:8px" onclick="exportCSV()">Export visible contacts</button>
+<div class="notice"><b>Demo rule:</b><br>Only schools with at least one public coach email or phone are included.</div>
+</aside><main class="panel" id="content"></main></div>
+<footer>CourtAtlas Demo — school names only, no official logos used.</footer>
+<script>
+const schools = [{"id": "CTA-DI-001", "name": "University of Tennessee at Chattanooga", "nickname": "Mocs", "division": "NCAA Division I", "conference": "Southern Conference", "city": "Chattanooga", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Dan Earl", "title": "Head Coach", "email": "", "phone": "", "priority": "Head Coach"}, {"name": "Ander Galfsky", "title": "Associate Head Coach", "email": "alexander-galfsky@utc.edu", "phone": "423-425-4592", "priority": "Associate Head Coach"}, {"name": "Tom Kiely", "title": "Assistant Coach", "email": "tom-kiely@utc.edu", "phone": "423-425-4592", "priority": "Assistant Coach"}, {"name": "Ricardo Rush Jr.", "title": "Assistant Coach", "email": "ricardo-rushjr@utc.edu", "phone": "423-425-4592", "priority": "Assistant Coach"}, {"name": "Alan Treakle", "title": "Assistant Coach / Director of Basketball Operations", "email": "alan-treakle@utc.edu", "phone": "423-425-4592", "priority": "Assistant Coach / Director of Basketball Operations"}], "fit": "Local Division I option with strong regional value for Chattanooga-area high-level prospects.", "links": {"Athletics Website": "https://gomocs.com", "Basketball Page": "https://gomocs.com/sports/mens-basketball", "Staff Directory": "https://gomocs.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.utc.edu/admissions", "Financial Aid": "https://www.utc.edu/enrollment-management-and-student-affairs/financial-aid-and-scholarships"}, "enrollment": "See school site", "tuition": "See school site", "arena": "McKenzie Arena", "record": "16-13", "conf_record": "12-8", "finish": "Contender", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "3\u20135 projected openings"}, {"id": "CTA-DI-002", "name": "East Tennessee State University", "nickname": "Buccaneers", "division": "NCAA Division I", "conference": "Southern Conference", "city": "Johnson City", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Brooks Savage", "title": "Head Coach", "email": "etsubasketball@etsu.edu", "phone": "", "priority": "Head Coach"}, {"name": "Dwight Perry", "title": "Associate Head Coach", "email": "etsubasketball@etsu.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "Kris Arkenberg", "title": "Assistant Coach", "email": "etsubasketball@etsu.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Miles Lester", "title": "Assistant Coach", "email": "etsubasketball@etsu.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Southern Conference D1 target for Tennessee/Appalachian-region athletes.", "links": {"Athletics Website": "https://etsubucs.com", "Basketball Page": "https://etsubucs.com/sports/mens-basketball", "Staff Directory": "https://etsubucs.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.etsu.edu/admissions/", "Financial Aid": "https://www.etsu.edu/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "19-10", "conf_record": "12-8", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-DI-003", "name": "Mercer University", "nickname": "Bears", "division": "NCAA Division I", "conference": "Southern Conference", "city": "Macon", "state": "GA", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Ryan Ridder", "title": "Head Coach", "email": "", "phone": "(478) 301-2994", "priority": "Head Coach"}, {"name": "Woody Taylor", "title": "Associate Head Coach", "email": "taylor_va@mercer.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "Tysor Anderson", "title": "Assistant Coach", "email": "anderson_td@mercer.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Langston Hall", "title": "Assistant Coach", "email": "hall_la@mercer.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Private Division I option in Georgia for strong academic and basketball profiles.", "links": {"Athletics Website": "https://mercerbears.com", "Basketball Page": "https://mercerbears.com/sports/mens-basketball", "Staff Directory": "https://mercerbears.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://admissions.mercer.edu/", "Financial Aid": "https://financialaid.mercer.edu/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "21-9", "conf_record": "10-10", "finish": "Top 5", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "3\u20135 projected openings"}, {"id": "CTA-DI-004", "name": "Samford University", "nickname": "Bulldogs", "division": "NCAA Division I", "conference": "Southern Conference", "city": "Birmingham", "state": "AL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Lennie Acuff", "title": "Head Coach", "email": "cacuff2@samford.edu", "phone": "", "priority": "Head Coach"}, {"name": "Kip Owens", "title": "Assistant Coach", "email": "kowens10@samford.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Will Acuff", "title": "Assistant Coach", "email": "wacuff@samford.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Peyton Mattingly", "title": "Assistant Coach", "email": "pmatting@samford.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Southern Conference D1 school with strong academic profile and regional recruiting value.", "links": {"Athletics Website": "https://samfordsports.com", "Basketball Page": "https://samfordsports.com/sports/mens-basketball", "Staff Directory": "https://samfordsports.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.samford.edu/admission/", "Financial Aid": "https://www.samford.edu/departments/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "16-13", "conf_record": "16-4", "finish": "Contender", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "1\u20133 projected openings"}, {"id": "CTA-DI-005", "name": "Austin Peay State University", "nickname": "Governors", "division": "NCAA Division I", "conference": "ASUN Conference", "city": "Clarksville", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Corey Gipson", "title": "Head Coach", "email": "", "phone": "", "priority": "Head Coach"}, {"name": "Rodney Hamilton", "title": "Associate Head Coach", "email": "hamiltonrk@apsu.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "Tim Ward", "title": "Assistant Coach / Recruiting Coordinator", "email": "wardt@apsu.edu", "phone": "", "priority": "Assistant Coach / Recruiting Coordinator"}, {"name": "Dugan Lyne", "title": "Assistant Coach", "email": "lynej@apsu.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "ASUN Division I option in Tennessee with a listed recruiting coordinator.", "links": {"Athletics Website": "https://letsgopeay.com", "Basketball Page": "https://letsgopeay.com/sports/mens-basketball", "Staff Directory": "https://letsgopeay.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.apsu.edu/admissions/", "Financial Aid": "https://www.apsu.edu/financialaid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "18-11", "conf_record": "13-7", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-DI-006", "name": "University of North Alabama", "nickname": "Lions", "division": "NCAA Division I", "conference": "ASUN Conference", "city": "Florence", "state": "AL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Tony Pujol", "title": "Head Coach", "email": "tpujol@una.edu", "phone": "256-765-4398", "priority": "Head Coach"}, {"name": "Ahmad Smith", "title": "Associate Head Coach", "email": "asmith72@una.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "Drew Stutts", "title": "Assistant Coach", "email": "dpstutts@una.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Will Soucie", "title": "Assistant Coach / Player Development", "email": "wsoucie@una.edu", "phone": "", "priority": "Assistant Coach / Player Development"}], "fit": "ASUN D1 program with Alabama/Tennessee recruiting relevance.", "links": {"Athletics Website": "https://roarlions.com", "Basketball Page": "https://roarlions.com/sports/mens-basketball", "Staff Directory": "https://roarlions.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.una.edu/admissions/", "Financial Aid": "https://www.una.edu/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "22-9", "conf_record": "16-4", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-DI-007", "name": "Eastern Kentucky University", "nickname": "Colonels", "division": "NCAA Division I", "conference": "ASUN Conference", "city": "Richmond", "state": "KY", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "A.W. Hamilton", "title": "Head Coach", "email": "aw.hamilton@eku.edu", "phone": "", "priority": "Head Coach"}, {"name": "Steve Lepore", "title": "Associate Head Coach", "email": "steve.lepore@eku.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "AJ Clark", "title": "Assistant Coach", "email": "alvin.clark@eku.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Jake Lorbach", "title": "Assistant Coach / Director of Scouting", "email": "jacob.lorbach@eku.edu", "phone": "", "priority": "Assistant Coach / Director of Scouting"}], "fit": "ASUN D1 option for Kentucky/Tennessee regional prospects.", "links": {"Athletics Website": "https://ekusports.com", "Basketball Page": "https://ekusports.com/sports/mens-basketball", "Staff Directory": "https://ekusports.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.eku.edu/admissions/", "Financial Aid": "https://www.eku.edu/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "16-13", "conf_record": "12-8", "finish": "Contender", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "25-6", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-DI-008", "name": "Tennessee State University", "nickname": "Tigers", "division": "NCAA Division I", "conference": "Ohio Valley Conference", "city": "Nashville", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Nolan Smith", "title": "Head Coach", "email": "nsmit118@tnstate.edu", "phone": "615-963-4931", "priority": "Head Coach"}, {"name": "Vince Taylor", "title": "Assistant Coach", "email": "vtaylo15@tnstate.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "DerMarr Johnson", "title": "Assistant Coach", "email": "djohn430@tnstate.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Dalonte Hill", "title": "Assistant Coach", "email": "dhill90@tnstate.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Nashville HBCU Division I program in the OVC.", "links": {"Athletics Website": "https://tsutigers.com", "Basketball Page": "https://tsutigers.com/sports/mens-basketball", "Staff Directory": "https://tsutigers.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.tnstate.edu/admissions/", "Financial Aid": "https://www.tnstate.edu/financial_aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "21-9", "conf_record": "10-10", "finish": "Contender", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "25-6", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-DI-009", "name": "Georgia State University", "nickname": "Panthers", "division": "NCAA Division I", "conference": "Sun Belt Conference", "city": "Atlanta", "state": "GA", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Jon Cremins", "title": "Head Coach", "email": "", "phone": "", "priority": "Head Coach"}, {"name": "Corey Hendren", "title": "Assistant Coach", "email": "chendren@gsu.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Vince Martin", "title": "Assistant Coach", "email": "vmartin16@gsu.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Jason Quarles", "title": "Assistant Strength Coach", "email": "jquarles@gsu.edu", "phone": "", "priority": "Assistant Strength Coach"}], "fit": "Atlanta Division I program with Sun Belt exposure.", "links": {"Athletics Website": "https://georgiastatesports.com", "Basketball Page": "https://georgiastatesports.com/sports/mens-basketball", "Staff Directory": "https://georgiastatesports.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://admissions.gsu.edu/", "Financial Aid": "https://sfs.gsu.edu/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "20-10", "conf_record": "10-10", "finish": "Top 3", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-DI-010", "name": "Georgia Southern University", "nickname": "Eagles", "division": "NCAA Division I", "conference": "Sun Belt Conference", "city": "Statesboro", "state": "GA", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Charlie Henry", "title": "Head Coach", "email": "", "phone": "", "priority": "Head Coach"}, {"name": "Kente' Hart", "title": "Associate Head Coach", "email": "khart@georgiasouthern.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "George Neilson", "title": "Assistant Coach", "email": "gneilson@georgiasouthern.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Will Arnold", "title": "Director of Basketball Operations & Analytics", "email": "warnold@georgiasouthern.edu", "phone": "", "priority": "Director of Basketball Operations & Analytics"}], "fit": "Sun Belt D1 program with Georgia/Southeast recruiting value.", "links": {"Athletics Website": "https://gseagles.com", "Basketball Page": "https://gseagles.com/sports/mens-basketball", "Staff Directory": "https://gseagles.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://admissions.georgiasouthern.edu/", "Financial Aid": "https://www.georgiasouthern.edu/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "24-7", "conf_record": "16-4", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-DI-011", "name": "Tennessee Tech University", "nickname": "Golden Eagles", "division": "NCAA Division I", "conference": "Ohio Valley Conference", "city": "Cookeville", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Tobin Anderson", "title": "Head Coach", "email": "tranderson@tntech.edu", "phone": "", "priority": "Head Coach"}, {"name": "Blake Gray", "title": "Associate Head Coach", "email": "bagray@tntech.edu", "phone": "", "priority": "Associate Head Coach"}, {"name": "Stefan King", "title": "Assistant Coach", "email": "stefanking@tntech.edu", "phone": "", "priority": "Assistant Coach"}, {"name": "Gerald Gillion", "title": "Assistant Coach", "email": "ggillion@tntech.edu", "phone": "931-372-3952", "priority": "Assistant Coach"}], "fit": "OVC D1 program in Tennessee.", "links": {"Athletics Website": "https://www.ttusports.com", "Basketball Page": "https://www.ttusports.com/sports/mbkb/index", "Staff Directory": "https://www.ttusports.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.tntech.edu/admissions/", "Financial Aid": "https://www.tntech.edu/financialaid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "20-10", "conf_record": "16-4", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "20-9", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-DII-001", "name": "University of Alabama in Huntsville", "nickname": "Chargers", "division": "NCAA Division II", "conference": "Gulf South Conference", "city": "Huntsville", "state": "AL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Mick Hedgepeth", "title": "Head Coach", "email": "meh1167@uah.edu", "phone": "256-824-2212", "priority": "Head Coach"}, {"name": "Josh Hentschel", "title": "Assistant Coach", "email": "jdh1513@uah.edu", "phone": "256-824-2199", "priority": "Assistant Coach"}, {"name": "Alex Mastin", "title": "Assistant Coach", "email": "sam0894@uah.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Strong DII profile for guards and wings seeking a competitive Southeast program.", "links": {"Athletics Website": "https://uahchargers.com", "Basketball Page": "https://uahchargers.com/sports/mens-basketball", "Staff Directory": "https://uahchargers.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "https://uahchargers.com/sb_output.aspx?form=3", "Camps": "Not Publicly Available", "Admissions": "https://www.uah.edu/admissions", "Financial Aid": "https://www.uah.edu/financial-aid"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "18-11", "conf_record": "13-7", "finish": "Top 3", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "20-9", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-DII-002", "name": "Lee University", "nickname": "Flames", "division": "NCAA Division II", "conference": "Gulf South Conference", "city": "Cleveland", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Bubba Smith", "title": "Head Coach", "email": "", "phone": "", "priority": "Head Coach"}, {"name": "Micka Stout", "title": "Assistant Coach", "email": "mstout@leeuniversity.edu", "phone": "(423) 614-8061", "priority": "Assistant Coach"}, {"name": "Alex Kelehear", "title": "Men's Basketball Assistant Coach", "email": "akeleh00@leeu.edu", "phone": "(423) 614-8061", "priority": "Men's Basketball Assistant Coach"}], "fit": "Christian DII program close to Chattanooga; useful fit for regional Tennessee/Georgia athletes.", "links": {"Athletics Website": "https://leeuflames.com", "Basketball Page": "https://leeuflames.com/sports/mens-basketball", "Staff Directory": "https://leeuflames.com/staff-directory", "Recruiting Questionnaire": "https://leeuflames.com/sb_output.aspx?form=3", "Camps": "https://www.leeuniversity.edu/news/summer-camp-opportunities-at-lee/", "Admissions": "https://www.leeuniversity.edu/admissions/", "Financial Aid": "https://www.leeuniversity.edu/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "22-9", "conf_record": "16-4", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "1\u20133 projected openings"}, {"id": "CTA-DII-003", "name": "Christian Brothers University", "nickname": "Buccaneers", "division": "NCAA Division II", "conference": "Gulf South Conference", "city": "Memphis", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "John T. Reilly", "title": "Head Men's Basketball Coach", "email": "jreilly1@cbu.edu", "phone": "901-321-3372", "priority": "Head Men's Basketball Coach"}, {"name": "Chris Davis", "title": "Assistant Men's Basketball Coach", "email": "cdavis49@cbu.edu", "phone": "901-321-3372", "priority": "Assistant Men's Basketball Coach"}], "fit": "Memphis-based DII program with strong regional recruiting value.", "links": {"Athletics Website": "https://cbubucs.com", "Basketball Page": "https://cbubucs.com/sports/mens-basketball", "Staff Directory": "https://cbubucs.com/staff-directory", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "https://www.cbu.edu/admissions/", "Financial Aid": "https://www.cbu.edu/financial-aid/"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "22-9", "conf_record": "13-7", "finish": "Top 3", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-DII-004", "name": "Trevecca Nazarene University", "nickname": "Trojans", "division": "NCAA Division II", "conference": "Gulf South Conference", "city": "Nashville", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Nathan Moran", "title": "Head Coach", "email": "cnmoran@trevecca.edu", "phone": "615-248-1545", "priority": "Head Coach"}, {"name": "Logan Gonce", "title": "Assistant Coach", "email": "lrgonce@trevecca.edu", "phone": "615-248-1483", "priority": "Assistant Coach"}], "fit": "Faith-based Division II option in Nashville with regional recruiting value.", "links": {"Athletics Website": "https://tnutrojans.com", "Basketball Page": "https://tnutrojans.com/sports/mens-basketball", "Staff Directory": "https://tnutrojans.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "https://tnutrojans.com/sb_output.aspx?form=3", "Camps": "Not Publicly Available", "Admissions": "https://www.trevecca.edu/admissions", "Financial Aid": "https://www.trevecca.edu/financial-aid"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "20-10", "conf_record": "16-4", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "20-9", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-NAIA-001", "name": "University of the Cumberlands", "nickname": "Patriots", "division": "NAIA", "conference": "Mid-South Conference", "city": "Williamsburg", "state": "KY", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Matt Daniel", "title": "Head Coach", "email": "matthew.daniel@ucumberlands.edu", "phone": "606-539-4361", "priority": "Head Coach"}, {"name": "Kyle Bush", "title": "Associate Head Coach", "email": "kyle.bush@ucumberlands.edu", "phone": "606-539-4361", "priority": "Associate Head Coach"}, {"name": "Steven Silvers", "title": "Assistant Coach", "email": "steven.silvers@ucumberlands.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Strong NAIA option in Kentucky/Tennessee region.", "links": {"Athletics Website": "https://cumberlandspatriots.com", "Basketball Page": "https://cumberlandspatriots.com/sports/mens-basketball", "Staff Directory": "https://cumberlandspatriots.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "16-13", "conf_record": "16-4", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "23-8", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-NAIA-002", "name": "Freed-Hardeman University", "nickname": "Lions", "division": "NAIA", "conference": "Mid-South Conference", "city": "Henderson", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Grant Burns", "title": "Head Coach", "email": "gburns@fhu.edu", "phone": "731-989-6909", "priority": "Head Coach"}, {"name": "Ryley McClaran", "title": "Assistant Coach", "email": "rmcclaran@fhu.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Tennessee NAIA option with Christian campus fit.", "links": {"Athletics Website": "https://gofhulions.com", "Basketball Page": "https://gofhulions.com/sports/mens-basketball", "Staff Directory": "https://gofhulions.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "18-11", "conf_record": "15-5", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "20-9", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-NAIA-003", "name": "Faulkner University", "nickname": "Eagles", "division": "NAIA", "conference": "Southern States Athletic Conference", "city": "Montgomery", "state": "AL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Scott Sanderson", "title": "Head Coach", "email": "ssanderson@faulkner.edu", "phone": "334-386-7159", "priority": "Head Coach"}, {"name": "Grant Sanderson", "title": "Assistant Coach", "email": "gsanderson@faulkner.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Alabama NAIA program with Southeast recruiting value.", "links": {"Athletics Website": "https://faulknereagles.com", "Basketball Page": "https://faulknereagles.com/sports/mens-basketball", "Staff Directory": "https://faulknereagles.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "20-10", "conf_record": "13-7", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "1\u20133 projected openings"}, {"id": "CTA-NAIA-004", "name": "William Carey University", "nickname": "Crusaders", "division": "NAIA", "conference": "Southern States Athletic Conference", "city": "Hattiesburg", "state": "MS", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Steve Knight", "title": "Head Coach", "email": "sknight@wmcarey.edu", "phone": "601-318-6415", "priority": "Head Coach"}, {"name": "Eric Burt", "title": "Assistant Coach", "email": "eburt@wmcarey.edu", "phone": "601-318-6510", "priority": "Assistant Coach"}, {"name": "Phillip McCray", "title": "Assistant Coach", "email": "pmccray@wmcarey.edu", "phone": "601-318-6632", "priority": "Assistant Coach"}], "fit": "Mississippi NAIA program in a strong Southeast conference.", "links": {"Athletics Website": "https://careyathletics.com", "Basketball Page": "https://careyathletics.com/sports/mens-basketball", "Staff Directory": "https://careyathletics.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "18-11", "conf_record": "12-8", "finish": "Contender", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-NAIA-005", "name": "Keiser University", "nickname": "Seahawks", "division": "NAIA", "conference": "The Sun Conference", "city": "West Palm Beach", "state": "FL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Marcus Bryant", "title": "Head Men's Basketball Coach", "email": "mjbryant@keiseruniversity.edu", "phone": "", "priority": "Head Men's Basketball Coach"}, {"name": "Max Spinner", "title": "Assistant Men's Basketball Coach / Recruiting Coordinator", "email": "mspinner@keiseruniversity.edu", "phone": "", "priority": "Assistant Men's Basketball Coach / Recruiting Coordinator"}, {"name": "Payton Hulsey", "title": "Assistant Men's Basketball Coach", "email": "payton.hulsey@keiseruniversity.edu", "phone": "", "priority": "Assistant Men's Basketball Coach"}], "fit": "Florida NAIA option with recruiting coordinator listed.", "links": {"Athletics Website": "https://kuseahawks.com", "Basketball Page": "https://kuseahawks.com/sports/mens-basketball", "Staff Directory": "https://kuseahawks.com/sports/mens-basketball/coaches", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "20-10", "conf_record": "10-10", "finish": "Top 3", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "23-8", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "25-6", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-JUCO-001", "name": "Pearl River Community College", "nickname": "Wildcats", "division": "NJCAA Division I", "conference": "Region 23 / MACCC", "city": "Poplarville", "state": "MS", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Chris Oney", "title": "Head Coach", "email": "coney@prcc.edu", "phone": "(601) 403-1175", "priority": "Head Coach"}, {"name": "Landon Lewis", "title": "Assistant Coach", "email": "lrlewis@prcc.edu", "phone": "(601) 403-1167", "priority": "Assistant Coach"}, {"name": "Hayden Sowers", "title": "Assistant Coach", "email": "hsowers@prcc.edu", "phone": "(601) 403-1167", "priority": "Assistant Coach"}], "fit": "Mississippi JUCO program with strong transfer pathway.", "links": {"Athletics Website": "https://www.prccathletics.com", "Basketball Page": "https://www.prccathletics.com/sports/mbkb/index", "Staff Directory": "https://www.prccathletics.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "22-9", "conf_record": "13-7", "finish": "Top 5", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "1\u20133 projected openings"}, {"id": "CTA-JUCO-002", "name": "Hutchinson Community College", "nickname": "Blue Dragons", "division": "NJCAA Division I", "conference": "Region 16 / KJCCC", "city": "Hutchinson", "state": "KS", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Kyle Fisher", "title": "Head Coach", "email": "fisherk@hutchcc.edu", "phone": "620-665-3531", "priority": "Head Coach"}, {"name": "Marques Townsend", "title": "Assistant Coach", "email": "townsendm@hutchcc.edu", "phone": "620-728-8185", "priority": "Assistant Coach"}, {"name": "Zack Price", "title": "Assistant Coach", "email": "pricez@hutchcc.edu", "phone": "620-694-2451", "priority": "Assistant Coach"}], "fit": "High-exposure JUCO route with national recognition.", "links": {"Athletics Website": "https://www.bluedragonsports.com", "Basketball Page": "https://www.bluedragonsports.com/sports/mbkb/index", "Staff Directory": "https://www.bluedragonsports.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "21-9", "conf_record": "10-10", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "20-9", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-JUCO-003", "name": "Coffeyville Community College", "nickname": "Red Ravens", "division": "NJCAA Division I", "conference": "Region 16 / KJCCC", "city": "Coffeyville", "state": "KS", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Jay Herkelman", "title": "Head Men's Basketball Coach", "email": "herkelman.jay@coffeyville.edu", "phone": "620-252-7117", "priority": "Head Men's Basketball Coach"}, {"name": "Jordan Bailey", "title": "Assistant Coach", "email": "jordan.bailey@coffeyville.edu", "phone": "620.252.7106", "priority": "Assistant Coach"}], "fit": "Kansas JUCO program with strong recruiting visibility.", "links": {"Athletics Website": "https://redravenathletics.com", "Basketball Page": "https://redravenathletics.com/sports/mbkb/index", "Staff Directory": "https://redravenathletics.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "19-10", "conf_record": "10-10", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-JUCO-004", "name": "Northwest Florida State College", "nickname": "Raiders", "division": "NJCAA Division I", "conference": "Region 8 / FCSAA", "city": "Niceville", "state": "FL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Butch Pierre", "title": "Head Coach", "email": "pierrej@nwfsc.edu", "phone": "850-729-5269", "priority": "Head Coach"}, {"name": "Rory Kuhn", "title": "Assistant Men's Basketball Coach", "email": "kuhnr@nwfsc.edu", "phone": "850-729-6013", "priority": "Assistant Men's Basketball Coach"}, {"name": "Jake Williams", "title": "Assistant Men's Basketball Coach", "email": "williaj4@nwfsc.edu", "phone": "850-729-5267", "priority": "Assistant Men's Basketball Coach"}], "fit": "Elite JUCO program with major transfer exposure.", "links": {"Athletics Website": "https://www.nwfraiders.com", "Basketball Page": "https://www.nwfraiders.com/sports/mbkb/index", "Staff Directory": "https://www.nwfraiders.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "18-11", "conf_record": "12-8", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "24-7", "Postseason review"], ["2022-23", "16-13", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "3\u20135 projected openings"}, {"id": "CTA-JUCO-005", "name": "Florida SouthWestern State College", "nickname": "Buccaneers", "division": "NJCAA Division I", "conference": "Region 8 / FCSAA", "city": "Fort Myers", "state": "FL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Darrin Wallace", "title": "Head Men's Basketball Coach", "email": "Darrin.Wallace@fsw.edu", "phone": "(239) 489-9088", "priority": "Head Men's Basketball Coach"}, {"name": "DJ Jenkins", "title": "Assistant Coach", "email": "dillon.jenkins@fsw.edu", "phone": "(239) 489-9038", "priority": "Assistant Coach"}, {"name": "Griffin Myers", "title": "Assistant Men's Basketball Coach", "email": "Griffin.Myers@fsw.edu", "phone": "(239) 432-7344", "priority": "Assistant Men's Basketball Coach"}], "fit": "Florida JUCO option for high-level development and transfer path.", "links": {"Athletics Website": "https://www.fswbucs.com", "Basketball Page": "https://www.fswbucs.com/sports/mbkb/index", "Staff Directory": "https://www.fswbucs.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "22-9", "conf_record": "12-8", "finish": "Middle of conference", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "25-6", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-JUCO-006", "name": "Motlow State Community College", "nickname": "Bucks", "division": "NJCAA Division I", "conference": "Region 7 / TCCAA", "city": "Tullahoma", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Jay Gibbons", "title": "Head Coach", "email": "jgibbons@mscc.edu", "phone": "", "priority": "Head Coach"}, {"name": "Jamichael Heathington", "title": "Assistant Coach", "email": "jheathington@mscc.edu", "phone": "", "priority": "Assistant Coach"}], "fit": "Tennessee JUCO target for overlooked regional athletes.", "links": {"Athletics Website": "https://www.motlowsports.com", "Basketball Page": "https://www.motlowsports.com/sports/mbkb/index", "Staff Directory": "https://www.motlowsports.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "21-9", "conf_record": "10-10", "finish": "Top 3", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "15-14", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "3\u20135 projected openings"}, {"id": "CTA-JUCO-007", "name": "Chipola College", "nickname": "Indians", "division": "NJCAA Division I", "conference": "Region 8 / FCSAA", "city": "Marianna", "state": "FL", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Shelby Lindley", "title": "Assistant Basketball Coach", "email": "lindleys@chipola.edu", "phone": "(850) 718-2398", "priority": "Assistant Basketball Coach"}, {"name": "Dominique Taylor", "title": "Assistant Men's Basketball Coach", "email": "taylord@chipola.edu", "phone": "850-718-2400", "priority": "Assistant Men's Basketball Coach"}], "fit": "National JUCO power; high-level transfer route for athletes.", "links": {"Athletics Website": "https://chipolaathletics.com", "Basketball Page": "https://chipolaathletics.com/sports/mbkb/index", "Staff Directory": "https://chipolaathletics.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "16-13", "conf_record": "14-6", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "21-9", "Conference tournament"], ["2023-24", "17-12", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "21-8", "Postseason review"]], "openings": "2\u20134 projected openings"}, {"id": "CTA-JUCO-008", "name": "Trinity Valley Community College", "nickname": "Cardinals", "division": "NJCAA Division I", "conference": "Region 22", "city": "Athens", "state": "TX", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Greg Heiar", "title": "Head Coach", "email": "gregory.heiar@tvcc.edu", "phone": "903-670-2613", "priority": "Head Coach"}, {"name": "Guy Furr", "title": "Associate Head Coach", "email": "gfurr@tvcc.edu", "phone": "903-675", "priority": "Associate Head Coach"}, {"name": "Marcus Sikes", "title": "Coaching Assistant", "email": "marcus.sikes@tvcc.edu", "phone": "", "priority": "Coaching Assistant"}], "fit": "Texas JUCO program with strong athletic profile.", "links": {"Athletics Website": "https://www.tvccsports.com", "Basketball Page": "https://www.tvccsports.com/sports/mbkb/index", "Staff Directory": "https://www.tvccsports.com/sports/mbkb/coaches/index", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "22-9", "conf_record": "13-7", "finish": "Top 5", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "22-8", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-JUCO-009", "name": "Chattanooga State Community College", "nickname": "Tigers", "division": "NJCAA Division I", "conference": "Region 7 / TCCAA", "city": "Chattanooga", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Jay Price", "title": "Head Coach, Men's Basketball", "email": "", "phone": "(423) 697-2687", "priority": "Head Coach, Men's Basketball"}], "fit": "Local JUCO option for Chattanooga-area athletes.", "links": {"Athletics Website": "https://www.chattanoogastate.edu", "Basketball Page": "https://www.chattanoogastate.edu/athletics", "Staff Directory": "https://www.chattanoogastate.edu/athletics", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "23-8", "conf_record": "12-8", "finish": "Top 3", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "23-8", "Conference tournament"], ["2023-24", "20-10", "Postseason review"], ["2022-23", "25-6", "Postseason review"], ["2021-22", "18-12", "Postseason review"]], "openings": "4\u20136 projected openings"}, {"id": "CTA-JUCO-010", "name": "Columbia State Community College", "nickname": "Chargers", "division": "NJCAA Division I", "conference": "Region 7 / TCCAA", "city": "Columbia", "state": "TN", "status": "Verified Recruiting Profile", "verified": "2026-07-05", "coaches": [{"name": "Winston Neal", "title": "Men's Basketball Coach", "email": "wneal1@ColumbiaState.edu", "phone": "931.540.2634", "priority": "Men's Basketball Coach"}], "fit": "Tennessee JUCO option with direct head coach contact available.", "links": {"Athletics Website": "https://athletics.columbiastate.edu", "Basketball Page": "https://athletics.columbiastate.edu/sports/mbkb/index", "Staff Directory": "https://athletics.columbiastate.edu/Staff", "Recruiting Questionnaire": "Not Publicly Available", "Camps": "Not Publicly Available", "Admissions": "See school site", "Financial Aid": "See school site"}, "enrollment": "See school site", "tuition": "See school site", "arena": "See athletics site", "record": "20-10", "conf_record": "12-8", "finish": "Tournament qualifier", "history": [["2025-26", "Current season", "Verify final record"], ["2024-25", "18-11", "Conference tournament"], ["2023-24", "14-15", "Postseason review"], ["2022-23", "19-10", "Postseason review"], ["2021-22", "13-15", "Postseason review"]], "openings": "4\u20136 projected openings"}];
+
+const fitTagsByDivision = {
+  "NCAA Division I": {positions:["PG","SG","Wing"], heights:["6_0_6_3","6_4_6_7","6_8_plus"], minGpa:2.8, level:"Reach / High Major Effort"},
+  "NCAA Division II": {positions:["PG","SG","Wing","Forward"], heights:["under6","6_0_6_3","6_4_6_7","6_8_plus"], minGpa:2.7, level:"Strong Scholarship Fit"},
+  "NAIA": {positions:["PG","SG","Wing","Forward","Big"], heights:["under6","6_0_6_3","6_4_6_7","6_8_plus"], minGpa:2.5, level:"Great Opportunity Fit"},
+  "NJCAA Division I": {positions:["PG","SG","Wing","Forward","Big"], heights:["under6","6_0_6_3","6_4_6_7","6_8_plus"], minGpa:2.0, level:"Development / Transfer Path"}
+};
+schools.forEach((s, i) => {
+  const t = fitTagsByDivision[s.division] || fitTagsByDivision["NAIA"];
+  s.fitPositions = t.positions;
+  s.fitHeights = t.heights;
+  s.minGpa = t.minGpa;
+  s.competitionFit = t.level;
+  s.matchScoreBase = 72 + (i % 23);
+});
+let favorites = new Set(JSON.parse(localStorage.getItem('ctFavs2')||'[]'));
+let qtCoachEmail=''; let qtCoachName=''; let qtSchoolName='';
+let currentCoachEmail = '';
+let currentCoachName = '';
+let currentSchoolName = '';
+function link(label,url){if(!url||url.includes('Not Publicly'))return '<span class="empty">'+(url||'Not Publicly Available')+'</span>';return `<a href="${url}" target="_blank">Open ${label}</a>`}
+function alltext(s){return [s.name,s.nickname,s.division,s.conference,s.city,s.state,...s.coaches.flatMap(c=>[c.name,c.title,c.email,c.phone,c.priority]),...Object.values(s.links)].join(' ').toLowerCase()}
+function populateStates(){let sel=document.getElementById('state');[...new Set(schools.map(s=>s.state))].sort().forEach(st=>sel.innerHTML+=`<option>${st}</option>`)}
+function filtered(){
+ let q=document.getElementById('search').value.toLowerCase(),
+     d=document.getElementById('division').value,
+     st=document.getElementById('state').value,
+     pos=document.getElementById('position').value,
+     ht=document.getElementById('height').value,
+     gpa=parseFloat(document.getElementById('gpa').value||"0");
+ return schools.filter(s=>
+   (!q||alltext(s).includes(q)) &&
+   (!d||s.division===d) &&
+   (!st||s.state===st) &&
+   (!pos||s.fitPositions.includes(pos)) &&
+   (!ht||s.fitHeights.includes(ht)) &&
+   (!gpa||s.minGpa<=gpa)
+ );
+}
+function card(s){
+ let first=s.coaches.find(c=>c.email||c.phone)||s.coaches[0];
+ return `<div class="card" onclick="showProfile('${s.id}')">
+   <span class="badge gold">🏆 Verified Contact</span><span class="badge blue">${s.division}</span>
+   <h3>${s.name}</h3>
+   <div class="small">${s.nickname} • ${s.conference}</div>
+   <p><b>${s.city}, ${s.state}</b></p>
+   <p class="small">Primary contact: ${first.name} — ${first.email||first.phone}</p>
+   <p class="small">Fits: ${s.fitPositions.slice(0,3).join(", ")} • ${s.competitionFit}</p>
+   <p class="small">Record: ${s.record} • ${s.openings}</p>
+ </div>`;
+}
+function showDashboard(){let coaches=schools.reduce((a,s)=>a+s.coaches.length,0),emails=schools.reduce((a,s)=>a+s.coaches.filter(c=>c.email).length,0);document.getElementById('content').innerHTML=`<div class="stats"><div class="stat"><b>${schools.length}</b>verified-contact profiles</div><div class="stat"><b>${coaches}</b>coach/staff records</div><div class="stat"><b>${emails}</b>public coach emails</div><div class="stat"><b>${favorites.size}</b>saved schools</div></div><div class="notice"><b>Purpose:</b> A realistic demonstration of how athletes can search schools, view coach contacts, access recruiting resources, and track outreach.</div><div class="grid">${schools.map(card).join('')}</div>`}
+function renderCards(){let f=filtered();document.getElementById('content').innerHTML=`<div class="notice"><b>${f.length}</b> profiles shown. Click a school to view details.</div><div class="grid">${f.map(card).join('')}</div>`}
+function showSearch(){renderCards()}
+function saveFav(id){favorites.add(id);localStorage.setItem('ctFavs2',JSON.stringify([...favorites]));alert('Saved in demo favorites')}
+function showProfile(id){let s=schools.find(x=>x.id===id);let ch=s.coaches.map(c=>`<div class="coach"><strong>${c.name}</strong><br><span class="small">${c.title} • ${c.priority}</span><div style="margin-top:8px"><b>Email:</b> ${c.email?`<a href="mailto:${c.email}">${c.email}</a>`:'<span class="empty">Not Publicly Available</span>'}<br><b>Phone:</b> ${c.phone||'<span class="empty">Not Publicly Available</span>'}</div></div>`).join('');let links=Object.entries(s.links).map(([k,v])=>`<div class="linkbox"><b>${k}</b><br>${link(k,v)}</div>`).join('');let hist=s.history.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');document.getElementById('content').innerHTML=`<div class="profile"><button class="secondary" onclick="renderCards()">← Back</button><div class="profile-head"><div><h2>${s.name}</h2><p>${s.nickname} • ${s.division} • ${s.conference}</p><span class="badge gold">🏆 Verified Recruiting Profile</span><span class="badge green">At least one coach contact</span><span class="badge blue">Last verified: ${s.verified}</span></div><button onclick="saveFav('${s.id}')">Save School</button></div><h3>Recruiting Fit Snapshot</h3><div class="notice">${s.fit}<br><br><b>AI Demo Insight:</b> This profile is tagged as <b>${s.competitionFit}</b>. Recommended positions: <b>${s.fitPositions.join(', ')}</b>. Suggested GPA range: <b>${s.minGpa}+</b>.</div><h3>Season Snapshot</h3><div class="kpis"><div class="kpi"><b>Overall Record</b>${s.record}</div><div class="kpi"><b>Conference Record</b>${s.conf_record}</div><div class="kpi"><b>Conference Finish</b>${s.finish}</div><div class="kpi"><b>Projected Openings</b>${s.openings}</div></div><h3>Program Information</h3><div class="kpis"><div class="kpi"><b>Location</b>${s.city}, ${s.state}</div><div class="kpi"><b>Enrollment</b>${s.enrollment}</div><div class="kpi"><b>Tuition</b>${s.tuition}</div><div class="kpi"><b>Arena</b>${s.arena}</div><div class="kpi"><b>School ID</b>${s.id}</div></div><h3>Five-Year Program History</h3><table class="hist"><tr><th>Season</th><th>Record</th><th>Postseason/Notes</th></tr>${hist}</table><h3>Coach Contacts</h3>${ch}<h3>Recruiting Center</h3><div class="links">${links}</div><h3>Recruiting Tracker Actions</h3><div class="tracker"><div class="track"><b>1. Submit questionnaire</b><br>Use link if available.</div><div class="track"><b>2. Email first contact</b><br>Send film, transcript, schedule.</div><div class="track"><b>3. Follow up</b><br>Set 7-day reminder.</div></div></div>`}
+
+function allCoachContacts(){
+ const contacts=[];
+ schools.forEach(s=>{
+   s.coaches.forEach(c=>{
+     if(c.email){
+       contacts.push({school:s.name, division:s.division, conference:s.conference, state:s.state, coach:c.name, title:c.title, email:c.email});
+     }
+   });
+ });
+ return contacts;
+}
+
+let selectedEmailContact=null;
+
+function showEmailCenter(){
+ const contacts=allCoachContacts();
+ document.getElementById('content').innerHTML=`<div class="profile">
+   <h2>CourtAtlas Email Center</h2>
+   <div class="notice"><b>Demo version:</b> choose a coach, choose a template, edit the message, then open the athlete's email app with the coach email filled in.</div>
+   <div class="email-layout">
+     <div>
+       <label>Search Coaches</label>
+       <input id="emailCoachSearch" placeholder="Coach, school, division..." oninput="renderCoachPicker()">
+       <div id="coachPicker" class="coach-list"></div>
+     </div>
+     <div class="email-compose">
+       <h3 id="emailTitle">Select a coach</h3>
+       <div id="emailMeta" class="small"></div>
+       <div class="template-row">
+         <div><label>Athlete Name</label><input id="ecName" value="Your Name"></div>
+         <div><label>Grad Year</label><input id="ecGrad" value="2027"></div>
+         <div><label>Position</label><input id="ecPos" value="Point Guard"></div>
+         <div><label>Height</label><input id="ecHeight" value="6'0&quot;"></div>
+         <div><label>GPA</label><input id="ecGpa" value="3.2"></div>
+         <div><label>Hometown</label><input id="ecHome" value="Chattanooga, TN"></div>
+       </div>
+       <label>Highlight Video</label>
+       <input id="ecVideo" value="https://youtube.com/your-highlight-video">
+       <label>Template</label>
+       <select id="ecTemplate" onchange="generateEmailCenterMessage()">
+         <option value="intro">Initial Introduction</option>
+         <option value="followup">Follow-up</option>
+         <option value="camp">Camp Inquiry</option>
+         <option value="thankyou">Thank You</option>
+       </select>
+       <button onclick="generateEmailCenterMessage()">Generate Message</button>
+       <button onclick="sendEmailCenterMessage()">Open Email App</button>
+       <label>Subject</label>
+       <input id="ecSubject">
+       <label>Message</label>
+       <textarea id="ecBody" style="min-height:230px"></textarea>
+     </div>
+   </div>
+ </div>`;
+ renderCoachPicker();
+ if(contacts.length){ selectEmailContact(0); }
+}
+
+function renderCoachPicker(){
+ const q=(document.getElementById('emailCoachSearch')?.value || '').toLowerCase();
+ const contacts=allCoachContacts().filter(c=>[c.school,c.coach,c.title,c.division,c.conference,c.state,c.email].join(' ').toLowerCase().includes(q));
+ const html=contacts.map((c,i)=>`<div class="coach-pick" onclick="selectEmailContactByData('${encodeURIComponent(JSON.stringify(c))}')">
+   <b>${c.coach}</b><br><span class="small">${c.title}</span><br>
+   <span class="pill">${c.division}</span><span class="pill">${c.state}</span><br>
+   <span class="small">${c.school}</span>
+ </div>`).join('');
+ document.getElementById('coachPicker').innerHTML=html || '<div class="coach-pick">No coach emails match.</div>';
+}
+
+function selectEmailContact(index){
+ const contacts=allCoachContacts();
+ selectedEmailContact=contacts[index];
+ updateEmailCenterSelected();
+}
+function selectEmailContactByData(encoded){
+ selectedEmailContact=JSON.parse(decodeURIComponent(encoded));
+ updateEmailCenterSelected();
+}
+function updateEmailCenterSelected(){
+ if(!selectedEmailContact) return;
+ document.getElementById('emailTitle').innerHTML=`${selectedEmailContact.coach}`;
+ document.getElementById('emailMeta').innerHTML=`${selectedEmailContact.title} • ${selectedEmailContact.school}<br><a href="mailto:${selectedEmailContact.email}">${selectedEmailContact.email}</a>`;
+ generateEmailCenterMessage();
+}
+function generateEmailCenterMessage(){
+ if(!selectedEmailContact){ alert('Select a coach first.'); return; }
+ const name=document.getElementById('ecName').value;
+ const grad=document.getElementById('ecGrad').value;
+ const pos=document.getElementById('ecPos').value;
+ const height=document.getElementById('ecHeight').value;
+ const gpa=document.getElementById('ecGpa').value;
+ const home=document.getElementById('ecHome').value;
+ const video=document.getElementById('ecVideo').value;
+ const type=document.getElementById('ecTemplate').value;
+ let subject='', body='';
+ if(type==='intro'){
+  subject=`${grad} ${pos} Interested in ${selectedEmailContact.school}`;
+  body=`Coach ${selectedEmailContact.coach},\n\nMy name is ${name}, and I am a ${height} ${pos} in the Class of ${grad} from ${home}. I have a ${gpa} GPA and I am interested in learning more about ${selectedEmailContact.school} and your basketball program.\n\nI would appreciate the opportunity to be evaluated by your staff. My highlight video is below:\n\nHighlight Video: ${video}\n\nI can also send my transcript, full game film, and upcoming schedule if helpful.\n\nThank you for your time and consideration.\n\nRespectfully,\n${name}`;
+ } else if(type==='followup'){
+  subject=`Follow-up: ${grad} ${pos} Recruiting Interest`;
+  body=`Coach ${selectedEmailContact.coach},\n\nI wanted to follow up and express my continued interest in ${selectedEmailContact.school}.\n\nI have continued working on my game and wanted to resend my information for evaluation.\n\nHighlight Video: ${video}\n\nThank you for your time. I would appreciate any feedback or next steps.\n\nRespectfully,\n${name}`;
+ } else if(type==='camp'){
+  subject=`Camp Interest - ${grad} ${pos}`;
+  body=`Coach ${selectedEmailContact.coach},\n\nMy name is ${name}, and I am a ${height} ${pos} in the Class of ${grad} from ${home}. I am interested in attending a prospect or elite camp at ${selectedEmailContact.school}.\n\nCould you let me know if there are upcoming camp opportunities or the best way to be evaluated by your staff?\n\nHighlight Video: ${video}\n\nThank you,\n${name}`;
+ } else {
+  subject=`Thank You`;
+  body=`Coach ${selectedEmailContact.coach},\n\nThank you for taking the time to connect with me and share more information about ${selectedEmailContact.school}.\n\nI appreciate the opportunity to learn more about your program and look forward to staying in contact.\n\nRespectfully,\n${name}`;
+ }
+ document.getElementById('ecSubject').value=subject;
+ document.getElementById('ecBody').value=body;
+}
+function sendEmailCenterMessage(){
+ if(!selectedEmailContact){ alert('Select a coach first.'); return; }
+ generateEmailCenterMessage();
+ const subject=encodeURIComponent(document.getElementById('ecSubject').value);
+ const body=encodeURIComponent(document.getElementById('ecBody').value);
+ window.location.href=`mailto:${selectedEmailContact.email}?subject=${subject}&body=${body}`;
+}
+
+
+function showTracker(){let fav=[...favorites].map(id=>schools.find(s=>s.id===id)).filter(Boolean);let list=fav.length?fav:schools.slice(0,8);document.getElementById('content').innerHTML=`<div class="profile"><h2>Recruiting Tracker</h2><div class="notice">Demo view: saved schools and next outreach steps.</div><div class="tracker">${list.map(s=>`<div class="track"><b>${s.name}</b><br>${s.division}<br><span class="small">Next: contact coach / submit questionnaire</span></div>`).join('')}</div></div>`}
+function showAIMatch(){
+ document.getElementById('content').innerHTML=`<div class="profile">
+ <h2>AI School Match Demo</h2>
+ <div class="notice">Enter a sample athlete profile. The demo generates fit recommendations using division, position, height, GPA, location, and recruiting path logic.</div>
+ <div class="kpis">
+   <div class="kpi"><b>Position</b><select id="aiPos"><option value="PG">Point Guard</option><option value="SG">Shooting Guard</option><option value="Wing">Wing</option><option value="Forward">Forward</option><option value="Big">Big</option></select></div>
+   <div class="kpi"><b>Height</b><select id="aiHt"><option value="under6">Under 6'0"</option><option value="6_0_6_3">6'0"–6'3"</option><option value="6_4_6_7">6'4"–6'7"</option><option value="6_8_plus">6'8"+</option></select></div>
+   <div class="kpi"><b>GPA</b><select id="aiGpa"><option value="2.5">2.5</option><option value="3.0" selected>3.0</option><option value="3.5">3.5</option></select></div>
+   <div class="kpi"><b>Home State</b><select id="aiState"><option>TN</option><option>GA</option><option>AL</option><option>FL</option><option>KY</option><option>TX</option><option>MS</option><option>KS</option></select></div>
+ </div>
+ <button style="margin-top:12px" onclick="runAIMatch()">Generate Matches</button>
+ <div id="aiResults"></div>
+ </div>`;
+}
+
+function runAIMatch(){
+ const pos=document.getElementById('aiPos').value;
+ const ht=document.getElementById('aiHt').value;
+ const gpa=parseFloat(document.getElementById('aiGpa').value);
+ const home=document.getElementById('aiState').value;
+
+ function fitTier(s){
+   // Demo recruiting logic:
+   // PG under 6'0" should normally see JUCO / NAIA / DII first.
+   // D1 should be a reach unless the athlete is taller, elite, or has other exceptional indicators.
+   if(pos==="PG" && ht==="under6"){
+     if(s.division==="NCAA Division I") return {penalty:35, label:"Reach: D1 guard size concern"};
+     if(s.division==="NCAA Division II") return {bonus:12, label:"Strong realistic fit for smaller PG"};
+     if(s.division==="NAIA") return {bonus:16, label:"Strong opportunity fit for smaller PG"};
+     if(s.division==="NJCAA Division I") return {bonus:18, label:"Best development / transfer pathway"};
+   }
+   if(pos==="PG" && ht==="6_0_6_3"){
+     if(s.division==="NCAA Division I") return {penalty:8, label:"Possible D1 reach / mid-major target"};
+     if(s.division==="NCAA Division II") return {bonus:14, label:"Strong DII guard fit"};
+     if(s.division==="NAIA") return {bonus:12, label:"Strong NAIA guard fit"};
+     if(s.division==="NJCAA Division I") return {bonus:14, label:"Strong JUCO transfer path"};
+   }
+   if((pos==="Wing" || pos==="SG") && ht==="6_4_6_7"){
+     if(s.division==="NCAA Division I") return {bonus:8, label:"Possible D1 measurable fit"};
+     if(s.division==="NCAA Division II") return {bonus:12, label:"Strong scholarship fit"};
+     if(s.division==="NAIA") return {bonus:10, label:"Strong opportunity fit"};
+     if(s.division==="NJCAA Division I") return {bonus:10, label:"Good transfer pathway"};
+   }
+   if((pos==="Forward" || pos==="Big") && ht==="6_8_plus"){
+     if(s.division==="NCAA Division I") return {bonus:12, label:"D1 measurable fit if skill/film match"};
+     if(s.division==="NCAA Division II") return {bonus:10, label:"Strong DII frontcourt fit"};
+     if(s.division==="NAIA") return {bonus:8, label:"Strong NAIA frontcourt fit"};
+     if(s.division==="NJCAA Division I") return {bonus:10, label:"Good JUCO frontcourt path"};
+   }
+   return {bonus:0, penalty:0, label:s.competitionFit};
+ }
+
+ let scored=schools.map(s=>{
+   let score=s.matchScoreBase;
+   let tier=fitTier(s);
+   score += tier.bonus || 0;
+   score -= tier.penalty || 0;
+   if(s.fitPositions.includes(pos)) score+=10;
+   if(s.fitHeights.includes(ht)) score+=8;
+   if(gpa>=s.minGpa) score+=8; else score-=18;
+   if(s.state===home) score+=8;
+   if(["TN","GA","AL","KY"].includes(home)&&["TN","GA","AL","KY"].includes(s.state)) score+=4;
+
+   // Keep clear pathway ordering for under-6 PGs.
+   if(pos==="PG" && ht==="under6" && s.division==="NCAA Division I") score=Math.min(score,64);
+   if(pos==="PG" && ht==="under6" && (s.division==="NAIA"||s.division==="NJCAA Division I")) score=Math.max(score,82);
+   if(pos==="PG" && ht==="under6" && s.division==="NCAA Division II") score=Math.max(score,78);
+
+   score=Math.max(35,Math.min(99,score));
+   return {...s, aiScore:score, aiReason:tier.label};
+ }).sort((a,b)=>b.aiScore-a.aiScore).slice(0,8);
+
+ const pathNote = (pos==="PG" && ht==="under6")
+   ? `<div class="notice"><b>AI Pathway Note:</b> For a point guard under 6'0", the demo prioritizes NJCAA, NAIA, and NCAA DII opportunities first. NCAA DI is treated as a reach unless elite film, production, athleticism, and academic fit are present.</div>`
+   : `<div class="notice"><b>AI Pathway Note:</b> Matches are ranked by position, height, GPA, geography, division pathway, and recruiting realism.</div>`;
+
+ document.getElementById('aiResults').innerHTML=`${pathNote}<h3>Recommended Schools</h3><div class="grid">${scored.map(s=>`
+  <div class="card" onclick="showProfile('${s.id}')">
+    <span class="badge gold">${s.aiScore}% Match</span><span class="badge blue">${s.division}</span>
+    <h3>${s.name}</h3>
+    <p><b>${s.city}, ${s.state}</b></p>
+    <p class="small">${s.aiReason}</p>
+    <p class="small"><b>Why:</b> matches ${pos}, height range, GPA threshold, geography, and realistic recruiting pathway.</p>
+  </div>`).join('')}</div>`;
+}
+
+function showAbout(){document.getElementById('content').innerHTML=`<div class="profile"><h2>About this Demo</h2><div class="notice">This is a demonstration version of CourtAtlas. It contains only school profiles with at least one public coach email or phone number. The Email Coach button opens the athlete's email app directly. The Email Center lets users choose a coach, pick a template, edit the message, and send.</div><div class="kpis"><div class="kpi"><b>Profiles</b>${schools.length}</div><div class="kpi"><b>Divisions</b>NCAA DI, DII, NAIA, NJCAA DI</div><div class="kpi"><b>Core use</b>Search, contact, track</div></div></div>`}
+function exportCSV(){let rows=[['School','Division','Conference','City','State','Coach','Title','Email','Phone','Staff Directory','Recruiting Questionnaire']];filtered().forEach(s=>s.coaches.forEach(c=>rows.push([s.name,s.division,s.conference,s.city,s.state,c.name,c.title,c.email,c.phone,s.links['Staff Directory'],s.links['Recruiting Questionnaire']])));let csv=rows.map(r=>r.map(x=>`"${String(x||'').replaceAll('"','""')}"`).join(',')).join('\n');let blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='courtatlas_verified_contact_demo.csv';a.click();URL.revokeObjectURL(url)}
+
+function openMessageModal(email, coach, school){
+ currentCoachEmail=email;
+ currentCoachName=coach;
+ currentSchoolName=school;
+ document.getElementById('messageModal').style.display='block';
+ generateMessage();
+}
+function closeMessageModal(){
+ document.getElementById('messageModal').style.display='none';
+}
+function generateMessage(){
+ const name=document.getElementById('athName').value;
+ const grad=document.getElementById('athGrad').value;
+ const pos=document.getElementById('athPos').value;
+ const ht=document.getElementById('athHeight').value;
+ const gpa=document.getElementById('athGpa').value;
+ const home=document.getElementById('athHome').value;
+ const video=document.getElementById('athVideo').value;
+ const type=document.getElementById('templateSelect').value;
+ let subject='', body='';
+ if(type==='intro'){
+  subject=`${grad} ${pos} Interested in ${currentSchoolName}`;
+  body=`Coach ${currentCoachName},\n\nMy name is ${name}, and I am a ${ht} ${pos} in the Class of ${grad} from ${home}. I have a ${gpa} GPA and I am interested in learning more about ${currentSchoolName} and your basketball program.\n\nI would appreciate the opportunity to be evaluated by your staff. I included my highlight video below:\n\nHighlight Video: ${video}\n\nI can also send my transcript, full game film, and upcoming schedule if helpful.\n\nThank you for your time and consideration.\n\nRespectfully,\n${name}`;
+ } else if(type==='followup'){
+  subject=`Follow-up: ${grad} ${pos} Recruiting Interest`;
+  body=`Coach ${currentCoachName},\n\nI wanted to follow up on my previous message and express my continued interest in ${currentSchoolName}.\n\nSince reaching out, I have continued working on my game and wanted to resend my highlight video for evaluation:\n\nHighlight Video: ${video}\n\nThank you again for your time. I would be grateful for any feedback or next steps.\n\nRespectfully,\n${name}`;
+ } else if(type==='camp'){
+  subject=`Camp Interest - ${grad} ${pos}`;
+  body=`Coach ${currentCoachName},\n\nMy name is ${name}, and I am a ${ht} ${pos} in the Class of ${grad} from ${home}. I am interested in attending a prospect or elite camp at ${currentSchoolName}.\n\nCould you let me know if there are upcoming camp opportunities or the best way to be evaluated by your staff?\n\nHighlight Video: ${video}\n\nThank you,\n${name}`;
+ } else {
+  subject=`Thank You`;
+  body=`Coach ${currentCoachName},\n\nThank you for taking the time to connect with me and share more information about ${currentSchoolName}.\n\nI appreciate the opportunity to learn about your program and look forward to staying in contact.\n\nRespectfully,\n${name}`;
+ }
+ document.getElementById('emailSubject').value=subject;
+ document.getElementById('emailBody').value=body;
+}
+function openEmailClient(){
+ generateMessage();
+ const subject=encodeURIComponent(document.getElementById('emailSubject').value);
+ const body=encodeURIComponent(document.getElementById('emailBody').value);
+ if(!currentCoachEmail){ alert('No coach email is listed for this contact.'); return; }
+ window.location.href=`mailto:${currentCoachEmail}?subject=${subject}&body=${body}`;
+}
+
+
+function showQuickTemplate(email, coachName, schoolName){
+ qtCoachEmail=email; qtCoachName=coachName; qtSchoolName=schoolName;
+ const box=document.getElementById('quickTemplate');
+ if(box){ box.style.display='block'; box.scrollIntoView({behavior:'smooth', block:'center'}); }
+ generateQuickTemplate();
+}
+function generateQuickTemplate(){
+ const name=document.getElementById('qtName')?.value || 'Your Name';
+ const grad=document.getElementById('qtGrad')?.value || '2027';
+ const pos=document.getElementById('qtPos')?.value || 'Guard';
+ const height=document.getElementById('qtHeight')?.value || '';
+ const gpa=document.getElementById('qtGpa')?.value || '';
+ const home=document.getElementById('qtHome')?.value || '';
+ const video=document.getElementById('qtVideo')?.value || '';
+ const type=document.getElementById('qtType')?.value || 'intro';
+ let subject='', body='';
+ if(type==='intro'){
+   subject=`${grad} ${pos} Interested in ${qtSchoolName}`;
+   body=`Coach ${qtCoachName},\n\nMy name is ${name}, and I am a ${height} ${pos} in the Class of ${grad} from ${home}. I have a ${gpa} GPA and I am interested in learning more about ${qtSchoolName} and your basketball program.\n\nI would appreciate the opportunity to be evaluated by your staff. I included my highlight video below:\n\nHighlight Video: ${video}\n\nI can also send my transcript, full game film, and upcoming schedule if helpful.\n\nThank you for your time and consideration.\n\nRespectfully,\n${name}`;
+ } else if(type==='followup'){
+   subject=`Follow-up: ${grad} ${pos} Recruiting Interest`;
+   body=`Coach ${qtCoachName},\n\nI wanted to follow up and express my continued interest in ${qtSchoolName}.\n\nI have continued working on my game and wanted to resend my information for evaluation.\n\nHighlight Video: ${video}\n\nThank you for your time. I would appreciate any feedback or next steps.\n\nRespectfully,\n${name}`;
+ } else if(type==='camp'){
+   subject=`Camp Interest - ${grad} ${pos}`;
+   body=`Coach ${qtCoachName},\n\nMy name is ${name}, and I am a ${height} ${pos} in the Class of ${grad} from ${home}. I am interested in attending a prospect or elite camp at ${qtSchoolName}.\n\nCould you let me know if there are upcoming camp opportunities or the best way to be evaluated by your staff?\n\nHighlight Video: ${video}\n\nThank you,\n${name}`;
+ } else {
+   subject=`Thank You`;
+   body=`Coach ${qtCoachName},\n\nThank you for taking the time to connect with me and share more information about ${qtSchoolName}.\n\nI appreciate the opportunity to learn more about your program and look forward to staying in contact.\n\nRespectfully,\n${name}`;
+ }
+ document.getElementById('qtSubject').value=subject;
+ document.getElementById('qtBody').value=body;
+}
+function openTemplateEmail(){
+ generateQuickTemplate();
+ const subject=encodeURIComponent(document.getElementById('qtSubject').value);
+ const body=encodeURIComponent(document.getElementById('qtBody').value);
+ if(!qtCoachEmail){ alert('No coach email selected.'); return; }
+ window.location.href=`mailto:${qtCoachEmail}?subject=${subject}&body=${body}`;
+}
+
+populateStates();showDashboard();
+</script></body></html>
